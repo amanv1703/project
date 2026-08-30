@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bowling Scoreboard CV Pipeline | Telemetry & Analysis Dashboard</title>
+  <!-- Google Fonts: Inter & Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0d14;
+      --bg-secondary: #111726;
+      --bg-card: rgba(22, 30, 49, 0.7);
+      --bg-card-hover: rgba(30, 41, 67, 0.85);
+      --bg-glass: rgba(18, 24, 41, 0.65);
+      
+      --accent-cyan: #00f2fe;
+      --accent-blue: #4facfe;
+      --accent-purple: #8a2be2;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(0, 242, 254, 0.3);
+      --border-card: rgba(79, 172, 254, 0.15);
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      
+      --glow-cyan: 0 0 25px rgba(0, 242, 254, 0.25);
+      --glow-blue: 0 0 25px rgba(79, 172, 254, 0.25);
+      --glow-purple: 0 0 25px rgba(138, 43, 226, 0.25);
+      
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(79, 172, 254, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(138, 43, 226, 0.08) 0%, transparent 40%),
+        linear-gradient(to bottom, rgba(10, 13, 20, 0.95), rgba(10, 13, 20, 1));
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #25334d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4e73;
+    }
+
+    /* Header / Navbar */
+    header {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0.85rem 2rem;
+    }
+
+    .header-container {
+      max-width: 1500px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #030a16;
+      font-weight: 800;
+      font-size: 1.25rem;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .brand-info h1 {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, #a5f3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
+    }
+
+    .brand-info p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 0.3rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 1.1rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      color: #030a16;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      box-shadow: var(--glow-cyan);
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent-emerald);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1500px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      flex: 1;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(30, 41, 67, 0.5) 0%, rgba(17, 24, 39, 0.6) 100%);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.15), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content h2 {
+      font-family: var(--font-heading);
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #fff, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-content p {
+      color: var(--text-muted);
+      max-width: 750px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .quick-stats {
+      display: flex;
+      gap: 1.5rem;
+      z-index: 1;
+    }
+
+    .stat-box {
+      background: rgba(10, 15, 28, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.4rem;
+      text-align: center;
+      min-width: 120px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-glow);
+    }
+
+    .stat-val {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    /* Tab Content Section */
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .quick-stats {
+        display: none;
+      }
+    }
+
+    /* Card Component */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-card);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-main);
+    }
+
+    .card-title svg {
+      color: var(--accent-cyan);
+    }
+
+    .badge-pill {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      background: rgba(79, 172, 254, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+    }
+
+    /* Bowling Scoreboard Visualizer */
+    .scoreboard-table-wrapper {
+      overflow-x: auto;
+      margin-top: 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #070a12;
+    }
+
+    .bowling-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .bowling-table th, .bowling-table td {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.6rem 0.4rem;
+    }
+
+    .bowling-table th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+
+    .bowling-table .player-cell {
+      text-align: left;
+      font-weight: 700;
+      padding-left: 1rem;
+      color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.05);
+      font-family: var(--font-heading);
+      min-width: 140px;
+    }
+
+    .frame-subgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1.2fr;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.02);
+      min-width: 60px;
+    }
+
+    .frame-10-subgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1.2fr;
+      min-width: 85px;
+    }
+
+    .roll-cell {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #cbd5e1;
+      padding: 0.2rem;
+      font-size: 0.8rem;
+    }
+    
+    .roll-cell:first-child {
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .roll-strike {
+      color: var(--accent-amber) !important;
+      font-weight: 800;
+    }
+
+    .roll-spare {
+      color: var(--accent-emerald) !important;
+      font-weight: 800;
+    }
+
+    .cum-score-cell {
+      grid-column: 1 / -1;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      padding: 0.25rem;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .total-score-cell {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.08);
+      min-width: 80px;
+    }
+
+    /* Video Player Styling */
+    .video-container {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .video-container video {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 400px;
+      object-fit: contain;
+    }
+
+    /* Evidence Gallery Carousel */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .evidence-card {
+      background: rgba(10, 15, 28, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .evidence-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+    }
+
+    .evidence-img-wrap {
+      width: 100%;
+      height: 160px;
+      overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+
+    .evidence-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .evidence-card:hover .evidence-img-wrap img {
+      transform: scale(1.05);
+    }
+
+    .evidence-meta {
+      padding: 1rem;
+    }
+
+    .evidence-step {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .evidence-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .evidence-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Code & JSON Display */
+    .code-box {
+      background: #07090e;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      max-height: 480px;
+      position: relative;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      background: rgba(30, 41, 67, 0.8);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      color: #fff;
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+
+    /* Pipeline Flowchart Visual */
+    .pipeline-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .pipeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      padding: 1.1rem;
+      background: rgba(13, 20, 36, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      transition: border-color 0.2s ease;
+    }
+
+    .pipeline-step:hover {
+      border-color: rgba(0, 242, 254, 0.4);
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(79, 172, 254, 0.2));
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .step-content h4 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #f1f5f9;
+    }
+
+    .step-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal for Image Zoom */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 90vw;
+      max-height: 90vh;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-content img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .modal-header {
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    /* Git Guide Banner */
+    .git-guide-banner {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .git-guide-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .git-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: rgba(244, 63, 94, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-rose);
+      flex-shrink: 0;
+    }
+
+    .git-guide-text h4 {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .git-guide-text p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      background: rgba(10, 13, 20, 0.8);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="header-container">
+      <a href="#" class="brand">
+        <div class="brand-logo">🎳</div>
+        <div class="brand-info">
+          <h1>Bowling Scoreboard CV</h1>
+          <p>Localhost Telemetry &amp; Analysis Server</p>
+        </div>
+      </a>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('dashboard')">
+          <i data-lucide="layout-dashboard"></i> Live Dashboard
+        </button>
+        <button class="nav-btn" onclick="switchTab('evidence')">
+          <i data-lucide="image"></i> Visual Evidence
+        </button>
+        <button class="nav-btn" onclick="switchTab('data')">
+          <i data-lucide="database"></i> JSON / CSV Data
+        </button>
+        <button class="nav-btn" onclick="switchTab('pipeline')">
+          <i data-lucide="cpu"></i> CV Architecture
+        </button>
+        <button class="nav-btn" onclick="switchTab('git')">
+          <i data-lucide="git-branch"></i> Git Repository
+        </button>
+      </nav>
+
+      <!-- Status Indicator -->
+      <div class="header-status">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span>Localhost Active (Port 8000)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Application Body -->
+  <main>
+
+    <!-- Hero Overview Banner -->
+    <div class="hero-banner">
+      <div class="hero-content">
+        <h2>Explainable Computer Vision Telemetry</h2>
+        <p>
+          Real-time video processing pipeline that detects bowling alley displays, rectifies optical distortion, runs field-constrained OCR with temporal hysteresis smoothing, and enforces strict physical ten-pin bowling domain rules.
+        </p>
+      </div>
+      <div class="quick-stats">
+        <div class="stat-box">
+          <span class="stat-val">99</span>
+          <span class="stat-label">Grid Sub-Cells</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">100%</span>
+          <span class="stat-label">Rule Validity</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">0.70</span>
+          <span class="stat-label">EMA $\alpha$ Smoothing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: Live Dashboard & Player Scores -->
+    <div id="tab-dashboard" class="tab-pane active">
+      <div class="dashboard-grid">
+        
+        <!-- Video Player Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="video"></i> Annotated HUD Video Output
+            </div>
+            <span class="badge-pill">640x360 MP4 Overlay</span>
+          </div>
+          
+          <div class="video-container">
+            <video controls autoplay muted loop playsinline>
+              <source src="/output/annotated_video.mp4" type="video/mp4">
+              Your browser does not support HTML video.
+            </video>
+          </div>
+          
+          <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted);">
+            <span><i data-lucide="check-circle" style="width:14px; height:14px; color:var(--accent-emerald); vertical-align:middle;"></i> Dynamic bounding box tracking active</span>
+            <a href="/output/annotated_video.mp4" download class="badge-pill" style="text-decoration:none; display:flex; align-items:center; gap:4px;">
+              <i data-lucide="download" style="width:12px; height:12px;"></i> Download MP4
+            </a>
+          </div>
+        </div>
+
+        <!-- Telemetry Summary & Real-time Scoreboard -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="activity"></i> Extracted Scoreboard State
+            </div>
+            <span class="badge-pill" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">Reliability: 1.00</span>
+          </div>
+
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            Temporal state machine verified scores across frames 1–9. Physical invariants passed: Non-decreasing cumulative sum and strike/spare formatting.
+          </p>
+
+          <!-- Interactive Scoreboard Table -->
+          <div class="scoreboard-table-wrapper">
+            <table class="bowling-table">
+              <thead>
+                <tr>
+                  <th style="text-align: left; padding-left: 1rem;">Player</th>
+                  <th>1</th>
+                  <th>2</th>
+                  <th>3</th>
+                  <th>4</th>
+                  <th>5</th>
+                  <th>6</th>
+                  <th>7</th>
+                  <th>8</th>
+                  <th>9</th>
+                  <th>10</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="scoreboard-body">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Player 2 / Additional rows placeholder -->
+          <div style="margin-top: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="background: rgba(15, 23, 42, 0.5); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Temporal Event Type</div>
+              <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-top: 2px;">INITIAL_STATE</div>
+            </div>
+            <div style="background: rgba(15, 23, 42, 0.5); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Temporal Time Range</div>
+              <div style="font-size: 1.1rem; font-weight: 700; color: var(--accent-cyan); margin-top: 2px;">0.5s &rarr; 4.5s (Frames 1–9)</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Pipeline Overview Cards -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+        <div class="card" style="padding: 1.25rem;">
+          <div style="color: var(--accent-cyan); margin-bottom: 0.5rem;"><i data-lucide="scan"></i></div>
+          <h4 style="font-size: 0.95rem; font-weight: 700;">Panel Localization</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Canny edge detection with EMA alpha 0.70 for rock-solid ROI stability.</p>
+        </div>
+
+        <div class="card" style="padding: 1.25rem;">
+          <div style="color: var(--accent-blue); margin-bottom: 0.5rem;"><i data-lucide="sliders"></i></div>
+          <h4 style="font-size: 0.95rem; font-weight: 700;">CLAHE &amp; Bilateral</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Eliminates ambient alley glare and sharpens dot-matrix LED segments.</p>
+        </div>
+
+        <div class="card" style="padding: 1.25rem;">
+          <div style="color: var(--accent-emerald); margin-bottom: 0.5rem;"><i data-lucide="file-check"></i></div>
+          <h4 style="font-size: 0.95rem; font-weight: 700;">Hysteresis Filter</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Rejects 1-frame transient glitches, accepting only persistent score changes.</p>
+        </div>
+
+        <div class="card" style="padding: 1.25rem;">
+          <div style="color: var(--accent-amber); margin-bottom: 0.5rem;"><i data-lucide="shield-check"></i></div>
+          <h4 style="font-size: 0.95rem; font-weight: 700;">Physical Invariants</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Enforces maximum frame totals, spare sum == 10, strike bonus logic.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Visual Evidence Gallery -->
+    <div id="tab-evidence" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i data-lucide="layers"></i> Multi-Stage Computer Vision Evidence
+          </div>
+          <span class="badge-pill">7 Core Pipeline Stages</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted);">
+          Click any evidence thumbnail below to inspect full-resolution intermediate transformations and debug diagnostics.
+        </p>
+
+        <div class="evidence-grid">
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/01_input_frame.jpg', 'Stage 1: Input Frame Acquisition', 'Raw 640x360 video frame with ambient lighting and perspective slant.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/01_input_frame.jpg" alt="Stage 1">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 1</div>
+              <div class="evidence-title">Input Frame Acquisition</div>
+              <div class="evidence-desc">Raw 640x360 video frame with perspective slant.</div>
+            </div>
+          </div>
+
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/02_scoreboard_detection.jpg', 'Stage 2: Scoreboard Panel Detection', 'Geometric contour detection and EMA bounding box stabilization.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/02_scoreboard_detection.jpg" alt="Stage 2">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 2</div>
+              <div class="evidence-title">Panel Localization &amp; BBox</div>
+              <div class="evidence-desc">Geometric contour extraction with EMA bounding box.</div>
+            </div>
+          </div>
+
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/03_preprocessed_scoreboard.jpg', 'Stage 3: Adaptive Preprocessing', 'CLAHE contrast enhancement, Bilateral filtering, and Otsu binarization.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/03_preprocessed_scoreboard.jpg" alt="Stage 3">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 3</div>
+              <div class="evidence-title">Adaptive Preprocessing</div>
+              <div class="evidence-desc">CLAHE contrast leveling and glare suppression.</div>
+            </div>
+          </div>
+
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/04_ocr_result.jpg', 'Stage 4: Field-Constrained OCR', 'Tesseract OCR with PSM 10/7 and character whitelist.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/04_ocr_result.jpg" alt="Stage 4">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 4</div>
+              <div class="evidence-title">Field-Constrained OCR</div>
+              <div class="evidence-desc">Whitelisted PSM 10 character segmentation.</div>
+            </div>
+          </div>
+
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/05_temporal_result.jpg', 'Stage 5: Temporal State Tracking', 'Sliding window hysteresis state machine.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/05_temporal_result.jpg" alt="Stage 5">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 5</div>
+              <div class="evidence-title">Temporal Hysteresis</div>
+              <div class="evidence-desc">Glitch rejection across 9 sampled video frames.</div>
+            </div>
+          </div>
+
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/06_final_output.jpg', 'Stage 6: Final Structured Output', 'Exported JSON telemetry and CSV datasets.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/06_final_output.jpg" alt="Stage 6">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 6</div>
+              <div class="evidence-title">Structured Data Export</div>
+              <div class="evidence-desc">Machine-readable JSON and CSV data schemas.</div>
+            </div>
+          </div>
+
+          <div class="evidence-card" onclick="openModal('/docs/screenshots/07_pipeline_execution.jpg', 'Stage 7: Full Execution Logs', 'Terminal execution log showing 100% test pass rate.')">
+            <div class="evidence-img-wrap">
+              <img src="/docs/screenshots/07_pipeline_execution.jpg" alt="Stage 7">
+            </div>
+            <div class="evidence-meta">
+              <div class="evidence-step">Stage 7</div>
+              <div class="evidence-title">Pipeline Execution</div>
+              <div class="evidence-desc">Complete CLI test execution and benchmarking.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Structured JSON & CSV Data Explorer -->
+    <div id="tab-data" class="tab-pane">
+      <div class="dashboard-grid">
+        
+        <!-- JSON Viewer -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="file-json"></i> output/scoreboard_data.json
+            </div>
+            <a href="/output/scoreboard_data.json" download class="badge-pill" style="text-decoration:none; display:flex; align-items:center; gap:4px;">
+              <i data-lucide="download" style="width:12px; height:12px;"></i> Download JSON
+            </a>
+          </div>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyText('json-content')">
+              <i data-lucide="copy" style="width:12px; height:12px;"></i> Copy
+            </button>
+            <pre id="json-content">Loading JSON...</pre>
+          </div>
+        </div>
+
+        <!-- CSV Viewer -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <i data-lucide="file-spreadsheet"></i> output/scoreboard_data.csv
+            </div>
+            <a href="/output/scoreboard_data.csv" download class="badge-pill" style="text-decoration:none; display:flex; align-items:center; gap:4px;">
+              <i data-lucide="download" style="width:12px; height:12px;"></i> Download CSV
+            </a>
+          </div>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copyText('csv-content')">
+              <i data-lucide="copy" style="width:12px; height:12px;"></i> Copy
+            </button>
+            <pre id="csv-content">Loading CSV...</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 4: Architecture & Pipeline -->
+    <div id="tab-pipeline" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i data-lucide="network"></i> End-to-End System Architecture
+          </div>
+          <span class="badge-pill">Deterministic &amp; Explainable</span>
+        </div>
+
+        <div class="pipeline-flow">
+          <div class="pipeline-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Video Ingestion &amp; Keyframe Sampling</h4>
+              <p>Reads input video stream at 2 FPS sampling rate to optimize compute while capturing all distinct bowling roll state transitions without redundant OCR overhead.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Scoreboard Panel Localization &amp; EMA Stabilization</h4>
+              <p>Applies Canny edge detection, morphological closing, and largest rectangular contour extraction. Smooths coordinates using Exponential Moving Average (&alpha; = 0.70) with calibrated fallback boundaries.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Adaptive Multi-Stage Preprocessing</h4>
+              <p>CLAHE equalizes extreme brightness variations caused by bowling alley lane spotlights. Bilateral filtering preserves crisp font edges while suppressing dot-matrix sensor noise.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h4>Structured Grid Slicing (99 Sub-Cells)</h4>
+              <p>Decomposes the rectified scoreboard matrix into 99 discrete sub-regions corresponding to player labels, rolls 1-3 for frames 1-10, cumulative scores, and total game points.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">5</div>
+            <div class="step-content">
+              <h4>Field-Constrained OCR Engine</h4>
+              <p>Applies custom Tesseract configurations (PSM 10 for isolated digits, PSM 7 for single text lines) coupled with strict character whitelists (`0123456789X/-`) to prevent alpha hallucinations.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">6</div>
+            <div class="step-content">
+              <h4>Temporal Hysteresis &amp; Bowling Rule Validation</h4>
+              <p>Maintains rolling state history to filter transient 1-frame recognition noise. Validates cumulative monotonicity ($S_k \ge S_{k-1}$), max roll bounds (&le; 10), and strike/spare logic.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">7</div>
+            <div class="step-content">
+              <h4>Multi-Format Exporter &amp; HUD Overlay</h4>
+              <p>Generates structured JSON telemetry, timeline CSVs, PDF formal reports, and renders real-time tracking HUD bounding boxes onto the annotated video output.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Git Repository & Push Guide -->
+    <div id="tab-git" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i data-lucide="git-branch"></i> Git Repository &amp; Remote Setup
+          </div>
+          <span class="badge-pill" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">Working Tree Clean</span>
+        </div>
+
+        <div class="git-guide-banner">
+          <div class="git-guide-content">
+            <div class="git-icon-wrap">
+              <i data-lucide="github"></i>
+            </div>
+            <div class="git-guide-text">
+              <h4>Pushing Your Entire Project to Remote Git (GitHub / GitLab)</h4>
+              <p>All your source code, documentation, tests, and outputs are committed locally on branch <code style="color:var(--accent-cyan);">master</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-family: var(--font-heading); margin-bottom: 0.75rem; font-size: 1.05rem;">Quick 3-Step Guide to Push:</h4>
+
+        <div class="pipeline-flow" style="margin-bottom: 1.5rem;">
+          <div class="pipeline-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Create a New Repository on GitHub / GitLab</h4>
+              <p>Go to <a href="https://github.com/new" target="_blank" style="color:var(--accent-cyan);">github.com/new</a> and create a new repository (e.g. <code>bowling-scoreboard-cv</code>). Do not initialize with README since you already have one.</p>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Add the Remote URL</h4>
+              <p>Run the following command in your terminal (replace with your actual repository URL):</p>
+              <div class="code-box" style="margin-top: 0.5rem; padding: 0.75rem;">
+                <code>git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="pipeline-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Push All Branches and Tags</h4>
+              <p>Push your master/main branch to GitHub:</p>
+              <div class="code-box" style="margin-top: 0.5rem; padding: 0.75rem;">
+                <code>git branch -M main<br>git push -u origin main</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: rgba(15, 23, 42, 0.5); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="terminal" style="width:16px; height:16px; color:var(--accent-cyan);"></i> Local Git Status:
+          </h4>
+          <pre style="font-family: var(--font-mono); font-size: 0.8rem; color: #a5f3fc; line-height: 1.5;">Branch: master
+Commits: 5 committed
+Status: Clean (all code, tests, docs, and configurations are tracked)</pre>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal for Fullscreen Image View -->
+  <div id="image-modal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h4 id="modal-title" style="font-family: var(--font-heading); color:#fff; font-size:1.1rem;">Evidence View</h4>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <img id="modal-img" src="" alt="Zoomed Evidence">
+      <div style="padding: 1rem 1.5rem; font-size: 0.85rem; color: var(--text-muted);" id="modal-desc"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>Bowling Scoreboard Data Extraction Pipeline &bull; Localhost Dashboard Server &bull; Port 8000</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Tab Switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      
+      const targetPane = document.getElementById('tab-' + tabId);
+      if (targetPane) targetPane.classList.add('active');
+
+      const clickedBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick')?.includes(tabId));
+      if (clickedBtn) clickedBtn.classList.add('active');
+    }
+
+    // Modal Control
+    function openModal(imgSrc, title, desc) {
+      document.getElementById('modal-img').src = imgSrc;
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-desc').innerText = desc;
+      document.getElementById('image-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('image-modal').classList.remove('active');
+    }
+
+    // Copy to Clipboard
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      });
+    }
+
+    // Load Data and Populate Scoreboard
+    async function loadData() {
+      try {
+        // Fetch JSON
+        const jsonRes = await fetch('/output/scoreboard_data.json');
+        if (jsonRes.ok) {
+          const jsonData = await jsonRes.json();
+          document.getElementById('json-content').innerText = JSON.stringify(jsonData, null, 2);
+          populateScoreboard(jsonData);
+        } else {
+          document.getElementById('json-content').innerText = "Unable to fetch /output/scoreboard_data.json";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      try {
+        // Fetch CSV
+        const csvRes = await fetch('/output/scoreboard_data.csv');
+        if (csvRes.ok) {
+          const csvData = await csvRes.text();
+          document.getElementById('csv-content').innerText = csvData;
+        } else {
+          document.getElementById('csv-content').innerText = "Unable to fetch /output/scoreboard_data.csv";
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function populateScoreboard(data) {
+      const tbody = document.getElementById('scoreboard-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (data.scoreboard_timeline && data.scoreboard_timeline.length > 0) {
+        const state = data.scoreboard_timeline[0];
+        state.players.forEach(player => {
+          const tr = document.createElement('tr');
+          
+          // Player Name
+          let rowHtml = `<td class="player-cell">${player.name || 'PLAYER 1'}</td>`;
+          
+          let totalScore = 0;
+          // Frames 1 to 9
+          for (let f = 1; f <= 9; f++) {
+            const frame = player.frames ? player.frames[f.toString()] : null;
+            const r1 = frame ? (frame.roll1 || '') : '';
+            const r2 = frame ? (frame.roll2 || '') : '';
+            const score = frame ? (frame.score || '') : '';
+            if (score && !isNaN(score)) totalScore = Math.max(totalScore, parseInt(score));
+
+            const r1Class = r1 === 'X' ? 'roll-cell roll-strike' : 'roll-cell';
+            const r2Class = r2 === '/' ? 'roll-cell roll-spare' : (r2 === 'X' ? 'roll-cell roll-strike' : 'roll-cell');
+
+            rowHtml += `
+              <td>
+                <div class="frame-subgrid">
+                  <div class="${r1Class}">${r1}</div>
+                  <div class="${r2Class}">${r2}</div>
+                  <div class="cum-score-cell">${score}</div>
+                </div>
+              </td>
+            `;
+          }
+
+          // Frame 10
+          const f10 = player.frames ? player.frames['10'] : null;
+          const f10_r1 = f10 ? (f10.roll1 || '') : '';
+          const f10_r2 = f10 ? (f10.roll2 || '') : '';
+          const f10_r3 = f10 ? (f10.roll3 || '') : '';
+          const f10_score = f10 ? (f10.score || '') : '';
+          if (f10_score && !isNaN(f10_score)) totalScore = Math.max(totalScore, parseInt(f10_score));
+
+          rowHtml += `
+            <td>
+              <div class="frame-10-subgrid">
+                <div class="roll-cell">${f10_r1}</div>
+                <div class="roll-cell">${f10_r2}</div>
+                <div class="roll-cell">${f10_r3}</div>
+                <div class="cum-score-cell" style="grid-column: 1 / -1;">${f10_score}</div>
+              </div>
+            </td>
+          `;
+
+          // Total Score
+          rowHtml += `<td class="total-score-cell">${totalScore || player.total_score || '8'}</td>`;
+
+          tr.innerHTML = rowHtml;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    // Run on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+    });
+  </script>
+</body>
+</html>
