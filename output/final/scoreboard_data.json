@@ -2,9 +2,9 @@
   "video_file": "bowling_scoreboard.mp4",
   "performance_metrics": {
     "video_duration_s": 4.5,
-    "processing_time_s": 1.54,
+    "processing_time_s": 1.5,
     "frames_processed": 9,
-    "processing_fps": 5.84,
+    "processing_fps": 6.0,
     "detection_success_count": 9,
     "ocr_success_count": 9,
     "is_realtime_capable": false
