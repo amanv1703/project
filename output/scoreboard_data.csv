@@ -1,0 +1,4 @@
+start_time_s,end_time_s,event_type,player_idx,player_name,total_score,reliability,validation_status,f1_r1,f1_r2,f1_score,f2_r1,f2_r2,f2_score,f3_r1,f3_r2,f3_score,f4_r1,f4_r2,f4_score,f5_r1,f5_r2,f5_score,f6_r1,f6_r2,f6_score,f7_r1,f7_r2,f7_score,f8_r1,f8_r2,f8_score,f9_r1,f9_r2,f9_score,f10_r1,f10_r2,f10_r3,f10_score
+0.5,4.5,INITIAL_STATE,0,PLAYER,8,1.0,VALID,1,8,8,8,,8,1,,8,,1,8,,1,8,,1,8,,1,8,,,8,1,,8,1,,,8
+0.5,4.5,INITIAL_STATE,1,PLAYER,8,1.0,VALID,1,8,8,8,,8,1,,8,,1,8,,1,8,,1,8,,1,8,,,8,1,,8,1,,,8
+0.5,4.5,INITIAL_STATE,2,PLAYER,8,1.0,VALID,1,,8,1,,8,1,,8,,1,8,,1,8,,1,8,,1,8,,,8,1,,8,1,,,8
