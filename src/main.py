@@ -43,11 +43,11 @@ def generate_documentation_screenshots(
     """
     screenshots_dir.mkdir(parents=True, exist_ok=True)
 
-    cv2.imwrite(str(screenshots_dir / "screenshot_1_input_frame.jpg"), sample_frame)
-    cv2.imwrite(str(screenshots_dir / "screenshot_2_scoreboard_detected.jpg"), annotated_detection)
-    cv2.imwrite(str(screenshots_dir / "screenshot_3_preprocessed_crop.jpg"), preprocessed_crop)
-    cv2.imwrite(str(screenshots_dir / "screenshot_4_ocr_overlay.jpg"), annotated_ocr)
-    cv2.imwrite(str(screenshots_dir / "screenshot_5_temporal_state.jpg"), annotated_temporal)
+    cv2.imwrite(str(screenshots_dir / "01_input_frame.jpg"), sample_frame)
+    cv2.imwrite(str(screenshots_dir / "02_scoreboard_detection.jpg"), annotated_detection)
+    cv2.imwrite(str(screenshots_dir / "03_preprocessed_scoreboard.jpg"), preprocessed_crop)
+    cv2.imwrite(str(screenshots_dir / "04_ocr_result.jpg"), annotated_ocr)
+    cv2.imwrite(str(screenshots_dir / "05_temporal_result.jpg"), annotated_temporal)
 
 
 def run_pipeline(
